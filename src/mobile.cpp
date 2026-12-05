@@ -1,4 +1,3 @@
-
 #ifdef GEODE_IS_MOBILE
 
 #include "utils.hpp"
