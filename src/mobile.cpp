@@ -5,7 +5,6 @@
 #include "settings.hpp"
 
 #include <algorithm>
-#include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
 using namespace geode::prelude;
@@ -120,7 +119,6 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
     backBtn->setSizeMult(1.15f);
 
     m_backMenu->addChild(backBtn);
-
     this->addChild(m_backMenu);
 
     this->setID("AndroidZoomLayer"_spr);
@@ -383,27 +381,6 @@ CCPoint AndroidZoomLayer::getAnchorPoint(
         (movingTouchPos.y + anchoredTouchPos.y) / 2
     );
 }
-
-class $modify(AndroidZoomPauseLayer, PauseLayer) {
-    void customSetup() {
-        PauseLayer::customSetup();
-
-        geode::log::info(
-            "Zoom TEST: PauseLayer customSetup called. Zoom button disabled."
-        );
-    }
-
-    void onZoomButton(CCObject* sender) {
-        if (!this->getParent()) {
-            geode::log::error(
-                "Zoom: PauseLayer parent is null!"
-            );
-            return;
-        }
-
-        AndroidZoomLayer::create(this->getParent());
-    }
-};
 
 class $modify(AndroidZoomPlayLayer, PlayLayer) {
     void levelComplete() {
