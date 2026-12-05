@@ -56,7 +56,6 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
         return false;
     }
 
-    // Check required game layers before adding this object to the scene.
     auto playLayer = sceneLayer->getChildByID("PlayLayer");
     if (!playLayer) {
         geode::log::error("Zoom: PlayLayer is null!");
@@ -81,7 +80,6 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
         return false;
     }
 
-    // Create back menu.
     m_backMenu = CCMenu::create();
     if (!m_backMenu) {
         geode::log::error("Zoom: Failed to create back menu!");
@@ -123,7 +121,6 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
 
     m_backMenu->addChild(backBtn);
 
-    // Configure the zoom layer.
     this->addChild(m_backMenu);
 
     this->setID("AndroidZoomLayer"_spr);
@@ -132,7 +129,6 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
     this->setTouchPriority(-250);
     this->setTouchEnabled(true);
 
-    // Add the layer only after all initialization checks succeeded.
     sceneLayer->addChild(this);
 
     pauseLayer->setVisible(false);
@@ -290,7 +286,6 @@ void AndroidZoomLayer::ccTouchMoved(
         CCTouch* movingTouch = m_touches[0];
         CCTouch* anchoredTouch = m_touches[1];
 
-        // Only process the first two touches.
         if (pTouch != movingTouch && pTouch != anchoredTouch) {
             return;
         }
@@ -300,7 +295,6 @@ void AndroidZoomLayer::ccTouchMoved(
             anchoredTouch = m_touches[0];
         }
 
-        // Center the anchor point between the two touches.
         CCPoint newAnchor = getAnchorPoint(
             movingTouch,
             anchoredTouch
@@ -313,7 +307,6 @@ void AndroidZoomLayer::ccTouchMoved(
 
         m_ZoomAnchor = newAnchor;
 
-        // Move the play layer based on anchor movement.
         CCPoint pos = playLayer->getPosition();
 
         playLayer->setPosition(
@@ -395,54 +388,9 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
 
-        auto rightButtonMenu = getChildByID(
-            "right-button-menu"
+        geode::log::info(
+            "Zoom TEST: PauseLayer customSetup called. Zoom button disabled."
         );
-
-        if (!rightButtonMenu) {
-            geode::log::error(
-                "Zoom: right-button-menu not found!"
-            );
-            return;
-        }
-
-        auto zoomButtonSprite = CircleButtonSprite::createWithSprite(
-            "zoom_button.png"_spr,
-            1.0f,
-            CircleBaseColor::Green,
-            CircleBaseSize::MediumAlt
-        );
-
-        if (!zoomButtonSprite) {
-            geode::log::error(
-                "Zoom: Failed to create zoom button sprite!"
-            );
-            return;
-        }
-
-        if (auto topNode = zoomButtonSprite->getTopNode()) {
-            topNode->setScale(1.0f);
-        }
-
-        zoomButtonSprite->setScale(0.6f);
-
-        auto zoomButton = CCMenuItemSpriteExtra::create(
-            zoomButtonSprite,
-            this,
-            menu_selector(AndroidZoomPauseLayer::onZoomButton)
-        );
-
-        if (!zoomButton) {
-            geode::log::error(
-                "Zoom: Failed to create zoom button!"
-            );
-            return;
-        }
-
-        zoomButton->setID("zoom-button"_spr);
-
-        rightButtonMenu->addChild(zoomButton);
-        rightButtonMenu->updateLayout();
     }
 
     void onZoomButton(CCObject* sender) {
