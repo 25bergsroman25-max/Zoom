@@ -350,8 +350,8 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
 
         log::info(
             "Zoooom: zoom button added at {}, {}",
-            winSize.width - 45.f,
-            winSize.height / 2.f - 80.f
+            winSize.width - 25.f,
+            winSize.height / 2.f - 100.f
         );
     }
 
