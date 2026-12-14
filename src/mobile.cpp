@@ -321,7 +321,7 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
         }
 
         
-        button->setScale(0.60f);
+        button->setScale(0.5f);
 
         button->setID("zoom-button"_spr);
         button->setVisible(true);
