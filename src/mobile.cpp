@@ -89,7 +89,6 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
         return false;
     }
 
-    // Create back menu
     m_backMenu = CCMenu::create();
 
     if (!m_backMenu) {
@@ -103,7 +102,6 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
     m_backMenu->setPositionY(director->getWinSize().height);
     m_backMenu->setID("back-menu");
 
-    // Create back button sprite
     auto backSpr = CCSprite::createWithSpriteFrameName(
         "GJ_arrow_03_001.png"
     );
@@ -137,13 +135,10 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
     this->setID("AndroidZoomLayer"_spr);
     this->setZOrder(11);
 
-    // Add layer to scene
     sceneLayer->addChild(this);
 
-    // Hide original pause menu
     pauseLayer->setVisible(false);
 
-    // Enable touch handling
     this->setTouchPriority(-250);
     this->setTouchEnabled(true);
 
@@ -156,12 +151,10 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
     return true;
 }
 
-// Returns scene layer
 CCNode* AndroidZoomLayer::getSceneLayer() {
     return this->getParent();
 }
 
-// Returns PlayLayer
 CCNode* AndroidZoomLayer::getPlayLayer() {
     auto sceneLayer = this->getSceneLayer();
 
@@ -172,7 +165,6 @@ CCNode* AndroidZoomLayer::getPlayLayer() {
     return nullptr;
 }
 
-// Returns PauseLayer
 CCNode* AndroidZoomLayer::getPauseLayer() {
     auto sceneLayer = this->getSceneLayer();
 
@@ -183,7 +175,6 @@ CCNode* AndroidZoomLayer::getPauseLayer() {
     return nullptr;
 }
 
-// Registers touch dispatcher
 void AndroidZoomLayer::registerWithTouchDispatcher() {
     auto director = CCDirector::sharedDirector();
 
@@ -204,7 +195,6 @@ void AndroidZoomLayer::registerWithTouchDispatcher() {
     );
 }
 
-// Cleans up layer
 void AndroidZoomLayer::onExit() {
     if (m_backMenu) {
         if (auto dispatcher = CCTouchDispatcher::get()) {
@@ -225,7 +215,6 @@ void AndroidZoomLayer::onExit() {
     CCLayer::onExit();
 }
 
-// Closes zoom layer
 void AndroidZoomLayer::close(
     bool resetView,
     bool restorePauseLayer
@@ -248,12 +237,10 @@ void AndroidZoomLayer::close(
     }
 }
 
-// Back button
 void AndroidZoomLayer::onBackButton(CCObject* sender) {
     this->close(true, true);
 }
 
-// Touch began
 bool AndroidZoomLayer::ccTouchBegan(
     CCTouch* pTouch,
     CCEvent* pEvent
@@ -276,7 +263,6 @@ bool AndroidZoomLayer::ccTouchBegan(
     return true;
 }
 
-// Touch moved
 void AndroidZoomLayer::ccTouchMoved(
     CCTouch* pTouch,
     CCEvent* pEvent
@@ -361,7 +347,6 @@ void AndroidZoomLayer::ccTouchMoved(
     }
 }
 
-// Touch ended
 void AndroidZoomLayer::ccTouchEnded(
     CCTouch* pTouch,
     CCEvent* pEvent
@@ -369,7 +354,6 @@ void AndroidZoomLayer::ccTouchEnded(
     removeTouchEvent(pTouch, pEvent);
 }
 
-// Touch cancelled
 void AndroidZoomLayer::ccTouchCancelled(
     CCTouch* pTouch,
     CCEvent* pEvent
@@ -377,7 +361,6 @@ void AndroidZoomLayer::ccTouchCancelled(
     removeTouchEvent(pTouch, pEvent);
 }
 
-// Removes touch event
 void AndroidZoomLayer::removeTouchEvent(
     CCTouch* pTouch,
     CCEvent* pEvent
@@ -397,7 +380,6 @@ void AndroidZoomLayer::removeTouchEvent(
     }
 }
 
-// Calculates zoom anchor
 CCPoint AndroidZoomLayer::getAnchorPoint(
     CCTouch* movingTouch,
     CCTouch* anchoredTouch
@@ -420,6 +402,10 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
 
+        geode::log::info(
+            "Zoooom: customSetup hook called!"
+        );
+
         auto rightButtonMenu = this->getChildByID(
             "right-button-menu"
         );
@@ -431,13 +417,9 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
             return;
         }
 
-        // Avoid creating duplicate buttons
-        if (rightButtonMenu->getChildByID("zoom-button"_spr)) {
-            geode::log::info(
-                "Zoooom: zoom button already exists!"
-            );
-            return;
-        }
+        geode::log::info(
+            "Zoooom: right-button-menu found!"
+        );
 
         auto zoomButtonSprite = CircleButtonSprite::createWithSprite(
             "zoom_button.png"_spr,
@@ -453,12 +435,6 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
             return;
         }
 
-        if (auto topNode = zoomButtonSprite->getTopNode()) {
-            topNode->setScale(1.0f);
-        }
-
-        zoomButtonSprite->setScale(0.6f);
-
         auto zoomButton = CCMenuItemSpriteExtra::create(
             zoomButtonSprite,
             this,
@@ -473,14 +449,12 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
         }
 
         zoomButton->setID("zoom-button"_spr);
+        zoomButton->setVisible(true);
+        zoomButton->setOpacity(255);
 
-        // Add button to menu
         rightButtonMenu->addChild(zoomButton);
-
-        // Update layout
         rightButtonMenu->updateLayout();
 
-        // Log button position and menu size
         auto pos = zoomButton->getPosition();
         auto menuSize = rightButtonMenu->getContentSize();
 
@@ -489,12 +463,8 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
             pos.x, pos.y, menuSize.width, menuSize.height
         );
 
-        // Make sure button is visible
-        zoomButton->setVisible(true);
-        zoomButton->setOpacity(255);
-
         geode::log::info(
-            "Zoooom: zoom button added to pause menu!"
+            "Zoooom: zoom button added!"
         );
     }
 
@@ -531,3 +501,4 @@ class $modify(AndroidZoomPlayLayer, PlayLayer) {
 };
 
 #endif // GEODE_IS_MOBILE
+
