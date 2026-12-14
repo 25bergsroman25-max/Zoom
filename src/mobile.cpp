@@ -1,4 +1,3 @@
-
 #ifdef GEODE_IS_MOBILE
 
 #include "utils.hpp"
@@ -475,8 +474,24 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
 
         zoomButton->setID("zoom-button"_spr);
 
+        // Add button to menu
         rightButtonMenu->addChild(zoomButton);
+
+        // Update layout
         rightButtonMenu->updateLayout();
+
+        // Log button position and menu size
+        auto pos = zoomButton->getPosition();
+        auto menuSize = rightButtonMenu->getContentSize();
+
+        geode::log::info(
+            "Zoooom: button position: {}, {}; menu size: {}, {}",
+            pos.x, pos.y, menuSize.width, menuSize.height
+        );
+
+        // Make sure button is visible
+        zoomButton->setVisible(true);
+        zoomButton->setOpacity(255);
 
         geode::log::info(
             "Zoooom: zoom button added to pause menu!"
