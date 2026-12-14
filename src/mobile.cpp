@@ -320,7 +320,7 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
             return;
         }
 
-        // Уменьшаем готовую кнопку
+        
         button->setScale(0.60f);
 
         button->setID("zoom-button"_spr);
@@ -337,11 +337,11 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
 
         menu->setID("zoom-button-menu"_spr);
 
-        // Сдвигаем кнопку левее и ниже
+        
         menu->setPosition(
             ccp(
-                winSize.width - 45.f,
-                winSize.height / 2.f - 80.f
+                winSize.width - 25.f,
+                winSize.height / 2.f - 100⁶.f
             )
         );
 
