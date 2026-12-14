@@ -289,50 +289,14 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
 
         log::info("Zoooom: customSetup called!");
 
-        CCMenu* targetMenu = nullptr;
+        auto director = CCDirector::sharedDirector();
 
-        auto children = this->getChildren();
-
-        if (children) {
-            for (unsigned int i = 0; i < children->count(); i++) {
-                auto child = typeinfo_cast<CCMenu*>(children->objectAtIndex(i));
-
-                if (!child) continue;
-
-                auto id = child->getID();
-
-                log::info(
-                    "Zoooom: found menu ID '{}'",
-                    id
-                );
-
-                if (id == "right-button-menu") {
-                    targetMenu = child;
-                    break;
-                }
-            }
-        }
-
-        if (!targetMenu) {
-            log::error("Zoooom: right-button-menu not found, searching all menus!");
-
-            if (children) {
-                for (unsigned int i = 0; i < children->count(); i++) {
-                    auto child = typeinfo_cast<CCMenu*>(children->objectAtIndex(i));
-
-                    if (child) {
-                        targetMenu = child;
-                        log::info("Zoooom: using fallback menu!");
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (!targetMenu) {
-            log::error("Zoooom: no menu found!");
+        if (!director) {
+            log::error("Zoooom: director is null!");
             return;
         }
+
+        auto winSize = director->getWinSize();
 
         auto sprite = CircleButtonSprite::createWithSprite(
             "zoom_button.png"_spr,
@@ -342,7 +306,7 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
         );
 
         if (!sprite) {
-            log::error("Zoooom: failed to create button sprite!");
+            log::error("Zoooom: sprite creation failed!");
             return;
         }
 
@@ -353,25 +317,32 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
         );
 
         if (!button) {
-            log::error("Zoooom: failed to create button!");
+            log::error("Zoooom: button creation failed!");
             return;
         }
 
-        button->setID("zoom-button");
+        button->setID("zoom-button"_spr);
         button->setVisible(true);
         button->setOpacity(255);
 
-        targetMenu->addChild(button);
-        targetMenu->updateLayout();
+        button->setPosition(
+            ccp(winSize.width - 35.f, winSize.height / 2.f)
+        );
 
-        log::info("Zoooom: button added to menu!");
+        this->addChild(button, 999);
+
+        log::info(
+            "Zoooom: button added at {}, {}",
+            winSize.width - 35.f,
+            winSize.height / 2.f
+        );
     }
 
     void onZoomButton(CCObject* sender) {
         auto sceneLayer = this->getParent();
 
         if (!sceneLayer) {
-            log::error("Zoooom: PauseLayer parent is null!");
+            log::error("Zoooom: sceneLayer is null!");
             return;
         }
 
@@ -397,4 +368,4 @@ class $modify(AndroidZoomPlayLayer, PlayLayer) {
     }
 };
 
-#endif
+#endif // GEODE_IS_MOBILE
