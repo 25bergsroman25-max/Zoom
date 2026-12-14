@@ -1,3 +1,4 @@
+
 #ifdef GEODE_IS_MOBILE
 
 #include "utils.hpp"
@@ -5,21 +6,25 @@
 #include "settings.hpp"
 
 #include <algorithm>
+
+#include <Geode/Geode.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
 using namespace geode::prelude;
 
 AndroidZoomLayer* AndroidZoomLayer::instance = nullptr;
 
+// Creates the Android zoom layer
 AndroidZoomLayer* AndroidZoomLayer::create(CCNode* sceneLayer) {
-    if (instance) {
-        geode::log::info("AndroidZoomLayer already exists, closing it first.");
-        closeActive(false, false);
+    if (!sceneLayer) {
+        geode::log::error("Zoooom: sceneLayer is null!");
+        return nullptr;
     }
 
-    if (!sceneLayer) {
-        geode::log::error("Zoom: scene layer is null!");
-        return nullptr;
+    if (instance) {
+        geode::log::info("Zoooom: closing existing zoom layer.");
+        closeActive(false, false);
     }
 
     auto layer = new AndroidZoomLayer();
@@ -31,57 +36,65 @@ AndroidZoomLayer* AndroidZoomLayer::create(CCNode* sceneLayer) {
     }
 
     delete layer;
+    geode::log::error("Zoooom: failed to initialize AndroidZoomLayer!");
+
     return nullptr;
 }
 
-void AndroidZoomLayer::closeActive(bool resetView, bool restorePauseLayer) {
+void AndroidZoomLayer::closeActive(
+    bool resetView,
+    bool restorePauseLayer
+) {
     if (instance) {
         instance->close(resetView, restorePauseLayer);
     }
 }
 
+// Initializes the zoom layer
 bool AndroidZoomLayer::init(CCNode* sceneLayer) {
     if (!CCLayer::init()) {
         return false;
     }
 
     if (!sceneLayer) {
-        geode::log::error("Zoom: Scene layer is null!");
+        geode::log::error("Zoooom: sceneLayer is null!");
         return false;
     }
 
     if (sceneLayer->getChildByID("AndroidZoomLayer"_spr)) {
-        geode::log::error("Zoom: AndroidZoomLayer already exists!");
+        geode::log::error("Zoooom: AndroidZoomLayer already exists!");
         return false;
     }
 
     auto playLayer = sceneLayer->getChildByID("PlayLayer");
     if (!playLayer) {
-        geode::log::error("Zoom: PlayLayer is null!");
+        geode::log::error("Zoooom: PlayLayer not found!");
         return false;
     }
 
     auto pauseLayer = sceneLayer->getChildByID("PauseLayer");
     if (!pauseLayer) {
-        geode::log::error("Zoom: PauseLayer is null!");
+        geode::log::error("Zoooom: PauseLayer not found!");
         return false;
     }
 
     auto director = CCDirector::sharedDirector();
     if (!director) {
-        geode::log::error("Zoom: CCDirector is null!");
+        geode::log::error("Zoooom: CCDirector is null!");
         return false;
     }
 
     auto dispatcher = director->getTouchDispatcher();
     if (!dispatcher) {
-        geode::log::error("Zoom: Touch dispatcher is null!");
+        geode::log::error("Zoooom: Touch dispatcher is null!");
         return false;
     }
 
+    // Create back menu
     m_backMenu = CCMenu::create();
+
     if (!m_backMenu) {
-        geode::log::error("Zoom: Failed to create back menu!");
+        geode::log::error("Zoooom: Failed to create back menu!");
         return false;
     }
 
@@ -91,12 +104,13 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
     m_backMenu->setPositionY(director->getWinSize().height);
     m_backMenu->setID("back-menu");
 
+    // Create back button sprite
     auto backSpr = CCSprite::createWithSpriteFrameName(
         "GJ_arrow_03_001.png"
     );
 
     if (!backSpr) {
-        geode::log::error("Zoom: Failed to create back sprite!");
+        geode::log::error("Zoooom: Failed to create back sprite!");
         m_backMenu = nullptr;
         return false;
     }
@@ -110,7 +124,7 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
     );
 
     if (!backBtn) {
-        geode::log::error("Zoom: Failed to create back button!");
+        geode::log::error("Zoooom: Failed to create back button!");
         m_backMenu = nullptr;
         return false;
     }
@@ -124,46 +138,53 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
     this->setID("AndroidZoomLayer"_spr);
     this->setZOrder(11);
 
+    // Add layer to scene
+    sceneLayer->addChild(this);
+
+    // Hide original pause menu
+    pauseLayer->setVisible(false);
+
+    // Enable touch handling
     this->setTouchPriority(-250);
     this->setTouchEnabled(true);
 
-    sceneLayer->addChild(this);
-
-    pauseLayer->setVisible(false);
-
     m_backMenu->setTouchPriority(dispatcher->getTargetPrio());
 
-    dispatcher->registerForcePrio(
-        m_backMenu,
-        2,
-        m_backMenu->getZOrder()
-    );
+    dispatcher->registerForcePrio(m_backMenu, 2);
 
-    geode::log::info("AndroidZoomLayer initialized!");
+    geode::log::info("Zoooom: AndroidZoomLayer initialized!");
 
     return true;
 }
 
+// Returns scene layer
 CCNode* AndroidZoomLayer::getSceneLayer() {
     return this->getParent();
 }
 
+// Returns PlayLayer
 CCNode* AndroidZoomLayer::getPlayLayer() {
-    if (auto sceneLayer = this->getSceneLayer()) {
+    auto sceneLayer = this->getSceneLayer();
+
+    if (sceneLayer) {
         return sceneLayer->getChildByID("PlayLayer");
     }
 
     return nullptr;
 }
 
+// Returns PauseLayer
 CCNode* AndroidZoomLayer::getPauseLayer() {
-    if (auto sceneLayer = this->getSceneLayer()) {
+    auto sceneLayer = this->getSceneLayer();
+
+    if (sceneLayer) {
         return sceneLayer->getChildByID("PauseLayer");
     }
 
     return nullptr;
 }
 
+// Registers touch dispatcher
 void AndroidZoomLayer::registerWithTouchDispatcher() {
     auto director = CCDirector::sharedDirector();
 
@@ -184,6 +205,7 @@ void AndroidZoomLayer::registerWithTouchDispatcher() {
     );
 }
 
+// Cleans up layer
 void AndroidZoomLayer::onExit() {
     if (m_backMenu) {
         if (auto dispatcher = CCTouchDispatcher::get()) {
@@ -204,7 +226,11 @@ void AndroidZoomLayer::onExit() {
     CCLayer::onExit();
 }
 
-void AndroidZoomLayer::close(bool resetView, bool restorePauseLayer) {
+// Closes zoom layer
+void AndroidZoomLayer::close(
+    bool resetView,
+    bool restorePauseLayer
+) {
     if (resetView) {
         if (auto playLayer = this->getPlayLayer()) {
             playLayer->setScale(1.0f);
@@ -223,10 +249,12 @@ void AndroidZoomLayer::close(bool resetView, bool restorePauseLayer) {
     }
 }
 
+// Back button
 void AndroidZoomLayer::onBackButton(CCObject* sender) {
     this->close(true, true);
 }
 
+// Touch began
 bool AndroidZoomLayer::ccTouchBegan(
     CCTouch* pTouch,
     CCEvent* pEvent
@@ -239,6 +267,7 @@ bool AndroidZoomLayer::ccTouchBegan(
 
     if (m_touches.size() > 1 && !m_isZooming) {
         m_isZooming = true;
+
         m_ZoomAnchor = getAnchorPoint(
             m_touches[0],
             m_touches[1]
@@ -248,6 +277,7 @@ bool AndroidZoomLayer::ccTouchBegan(
     return true;
 }
 
+// Touch moved
 void AndroidZoomLayer::ccTouchMoved(
     CCTouch* pTouch,
     CCEvent* pEvent
@@ -332,6 +362,7 @@ void AndroidZoomLayer::ccTouchMoved(
     }
 }
 
+// Touch ended
 void AndroidZoomLayer::ccTouchEnded(
     CCTouch* pTouch,
     CCEvent* pEvent
@@ -339,6 +370,7 @@ void AndroidZoomLayer::ccTouchEnded(
     removeTouchEvent(pTouch, pEvent);
 }
 
+// Touch cancelled
 void AndroidZoomLayer::ccTouchCancelled(
     CCTouch* pTouch,
     CCEvent* pEvent
@@ -346,6 +378,7 @@ void AndroidZoomLayer::ccTouchCancelled(
     removeTouchEvent(pTouch, pEvent);
 }
 
+// Removes touch event
 void AndroidZoomLayer::removeTouchEvent(
     CCTouch* pTouch,
     CCEvent* pEvent
@@ -365,6 +398,7 @@ void AndroidZoomLayer::removeTouchEvent(
     }
 }
 
+// Calculates zoom anchor
 CCPoint AndroidZoomLayer::getAnchorPoint(
     CCTouch* movingTouch,
     CCTouch* anchoredTouch
@@ -382,6 +416,88 @@ CCPoint AndroidZoomLayer::getAnchorPoint(
     );
 }
 
+// Android pause menu hook
+class $modify(AndroidZoomPauseLayer, PauseLayer) {
+    void customSetup() {
+        PauseLayer::customSetup();
+
+        auto rightButtonMenu = this->getChildByID(
+            "right-button-menu"
+        );
+
+        if (!rightButtonMenu) {
+            geode::log::error(
+                "Zoooom: right-button-menu not found!"
+            );
+            return;
+        }
+
+        // Avoid creating duplicate buttons
+        if (rightButtonMenu->getChildByID("zoom-button"_spr)) {
+            geode::log::info(
+                "Zoooom: zoom button already exists!"
+            );
+            return;
+        }
+
+        auto zoomButtonSprite = CircleButtonSprite::createWithSprite(
+            "zoom_button.png"_spr,
+            1.0f,
+            CircleBaseColor::Green,
+            CircleBaseSize::MediumAlt
+        );
+
+        if (!zoomButtonSprite) {
+            geode::log::error(
+                "Zoooom: failed to create zoom button sprite!"
+            );
+            return;
+        }
+
+        if (auto topNode = zoomButtonSprite->getTopNode()) {
+            topNode->setScale(1.0f);
+        }
+
+        zoomButtonSprite->setScale(0.6f);
+
+        auto zoomButton = CCMenuItemSpriteExtra::create(
+            zoomButtonSprite,
+            this,
+            menu_selector(AndroidZoomPauseLayer::onZoomButton)
+        );
+
+        if (!zoomButton) {
+            geode::log::error(
+                "Zoooom: failed to create zoom button!"
+            );
+            return;
+        }
+
+        zoomButton->setID("zoom-button"_spr);
+
+        rightButtonMenu->addChild(zoomButton);
+        rightButtonMenu->updateLayout();
+
+        geode::log::info(
+            "Zoooom: zoom button added to pause menu!"
+        );
+    }
+
+    void onZoomButton(CCObject* sender) {
+        auto sceneLayer = this->getParent();
+
+        if (!sceneLayer) {
+            geode::log::error(
+                "Zoooom: PauseLayer parent is null!"
+            );
+            return;
+        }
+
+        AndroidZoomLayer::create(sceneLayer);
+    }
+};
+
+// PlayLayer hook
 class $modify(AndroidZoomPlayLayer, PlayLayer) {
     void levelComplete() {
         AndroidZoomLayer::closeActive(false, false);
