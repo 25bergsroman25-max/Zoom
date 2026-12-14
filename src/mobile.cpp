@@ -1,4 +1,3 @@
-
 #ifdef GEODE_IS_MOBILE
 
 #include "utils.hpp"
@@ -324,15 +323,26 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
         button->setID("zoom-button"_spr);
         button->setVisible(true);
         button->setOpacity(255);
+        button->setPosition(ccp(0, 0));
 
-        button->setPosition(
+        // CCMenu нужен для обработки нажатий на кнопку
+        auto menu = CCMenu::create();
+
+        if (!menu) {
+            log::error("Zoooom: menu creation failed!");
+            return;
+        }
+
+        menu->setID("zoom-button-menu"_spr);
+        menu->setPosition(
             ccp(winSize.width - 35.f, winSize.height / 2.f)
         );
 
-        this->addChild(button, 999);
+        menu->addChild(button);
+        this->addChild(menu, 999);
 
         log::info(
-            "Zoooom: button added at {}, {}",
+            "Zoooom: zoom button menu added at {}, {}",
             winSize.width - 35.f,
             winSize.height / 2.f
         );
