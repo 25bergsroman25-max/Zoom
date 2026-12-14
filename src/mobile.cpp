@@ -150,7 +150,7 @@ bool AndroidZoomLayer::init(CCNode* sceneLayer) {
 
     m_backMenu->setTouchPriority(dispatcher->getTargetPrio());
 
-    dispatcher->registerForcePrio(m_backMenu, 2);
+    dispatcher->registerForcePrio(m_backMenu, 2, true);
 
     geode::log::info("Zoooom: AndroidZoomLayer initialized!");
 
