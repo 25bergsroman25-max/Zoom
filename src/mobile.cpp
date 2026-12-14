@@ -297,10 +297,9 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
 
         auto winSize = director->getWinSize();
 
-        // Уменьшенная кнопка
         auto sprite = CircleButtonSprite::createWithSprite(
             "zoom_button.png"_spr,
-            0.75f,
+            1.0f,
             CircleBaseColor::Green,
             CircleBaseSize::MediumAlt
         );
@@ -321,6 +320,9 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
             return;
         }
 
+        // Уменьшаем готовую кнопку
+        button->setScale(0.60f);
+
         button->setID("zoom-button"_spr);
         button->setVisible(true);
         button->setOpacity(255);
@@ -335,18 +337,21 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
 
         menu->setID("zoom-button-menu"_spr);
 
-        // Сдвиг вправо и вниз
+        // Сдвигаем кнопку левее и ниже
         menu->setPosition(
-            ccp(winSize.width - 25.f, winSize.height / 2.f - 40.f)
+            ccp(
+                winSize.width - 45.f,
+                winSize.height / 2.f - 80.f
+            )
         );
 
         menu->addChild(button);
         this->addChild(menu, 999);
 
         log::info(
-            "Zoooom: zoom button menu added at {}, {}",
-            winSize.width - 25.f,
-            winSize.height / 2.f - 40.f
+            "Zoooom: zoom button added at {}, {}",
+            winSize.width - 45.f,
+            winSize.height / 2.f - 80.f
         );
     }
 
