@@ -341,7 +341,7 @@ class $modify(AndroidZoomPauseLayer, PauseLayer) {
         menu->setPosition(
             ccp(
                 winSize.width - 25.f,
-                winSize.height / 2.f - 100⁶.f
+                winSize.height / 2.f - 100.f
             )
         );
 
